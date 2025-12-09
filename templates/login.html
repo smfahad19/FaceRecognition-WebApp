@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Login - Real Time</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            min-height: 500px;
+        }
+        
+        .video-section {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        #video {
+            width: 100%;
+            height: 375px;
+            background: #000;
+            transform: scaleX(-1);
+        }
+        
+        .face-box {
+            position: absolute;
+            border: 3px solid #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .status-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .status-indicator {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .status-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .status-text {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .status-desc {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .detecting { color: #ffc107; }
+        .detected { color: #28a745; }
+        .error { color: #dc3545; }
+        
+        .login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+        }
+        
+        .login-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .instructions {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .instructions h3 {
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ul {
+            list-style: none;
+        }
+        
+        .instructions li {
+            padding: 8px 0;
+            border-bottom: 1px solid #d1ecf1;
+        }
+        
+        .instructions li:before {
+            content: "✅ ";
+            margin-right: 10px;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        
+        .auto-login {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Face Authentication</h1>
+            <p>Real-time face detection for secure login</p>
+        </div>
+        
+        <div class="content">
+            <div class="video-section">
+                <div class="video-container">
+                    <video id="video" autoplay playsinline></video>
+                    <!-- Face box will be drawn here -->
+                </div>
+                
+                <button class="login-btn" id="loginBtn" disabled>
+                    <span id="btnText">🎯 Waiting for Face Detection...</span>
+                    <span id="btnLoading" style="display: none;">
+                        🔄 Processing...
+                    </span>
+                </button>
+                
+                <div class="auto-login">
+                    <strong>Auto-detection:</strong> Face will be automatically detected and verified
+                </div>
+            </div>
+            
+            <div class="status-section">
+                <div class="status-indicator">
+                    <div class="status-icon" id="statusIcon">👁️</div>
+                    <div class="status-text detecting" id="statusText">Detecting Face...</div>
+                    <div class="status-desc" id="statusDesc">Please position your face in the camera</div>
+                </div>
+                
+                <div id="message"></div>
+                
+                <div class="instructions">
+                    <h3>📋 For Best Results:</h3>
+                    <ul>
+                        <li>Good lighting (avoid shadows)</li>
+                        <li>Face the camera directly</li>
+                        <li>Remove sunglasses/hats</li>
+                        <li>Keep a neutral expression</li>
+                        <li>Ensure clear face visibility</li>
+                    </ul>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <a href="/" style="color: #667eea; text-decoration: none; font-weight: bold;">
+                        ← Back to Registration
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const loginBtn = document.getElementById('loginBtn');
+        const statusIcon = document.getElementById('statusIcon');
+        const statusText = document.getElementById('statusText');
+        const statusDesc = document.getElementById('statusDesc');
+        const messageDiv = document.getElementById('message');
+        
+        let stream = null;
+        let faceDetectionInterval = null;
+        let isFaceDetected = false;
+
+        // Initialize webcam
+        async function initializeWebcam() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    } 
+                });
+                video.srcObject = stream;
+                
+                // Start face detection
+                startFaceDetection();
+                
+            } catch (err) {
+                console.error("Webcam error: ", err);
+                showMessage('❌ Webcam access denied! Please allow camera permissions.', 'error');
+                updateStatus('error', 'Camera Error', 'Please refresh and allow camera access');
+            }
+        }
+
+        function updateStatus(type, text, desc) {
+            statusIcon.textContent = 
+                type === 'detecting' ? '👁️' :
+                type === 'detected' ? '✅' : '❌';
+                
+            statusText.textContent = text;
+            statusText.className = `status-text ${type}`;
+            statusDesc.textContent = desc;
+        }
+
+        function showMessage(text, type) {
+            messageDiv.innerHTML = `<div class="${type}">${text}</div>`;
+        }
+
+        function startFaceDetection() {
+            // Create canvas for face detection
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 500;
+            canvas.height = 375;
+            
+            // Face detection every second
+            faceDetectionInterval = setInterval(() => {
+                if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                    // Draw video frame to canvas
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const imageData = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    // Send for face detection test
+                    testFaceDetection(imageData);
+                }
+            }, 1000);
+        }
+
+        async function testFaceDetection(imageData) {
+            try {
+                const formData = new FormData();
+                formData.append('face_image', imageData);
+                
+                const response = await fetch('/test_face_detection', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.face_detected) {
+                    if (!isFaceDetected) {
+                        isFaceDetected = true;
+                        updateStatus('detected', 'Face Detected!', 'Click Login or wait for auto-login');
+                        loginBtn.disabled = false;
+                        loginBtn.innerHTML = '<span id="btnText">🔐 Login Now</span>';
+                        
+                        // Auto login after 2 seconds
+                        setTimeout(() => {
+                            if (isFaceDetected) {
+                                performLogin();
+                            }
+                        }, 2000);
+                    }
+                } else {
+                    if (isFaceDetected) {
+                        isFaceDetected = false;
+                        updateStatus('detecting', 'Detecting Face...', 'Please position your face in the camera');
+                        loginBtn.disabled = true;
+                        loginBtn.innerHTML = '<span id="btnText">🎯 Waiting for Face Detection...</span>';
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Face detection test error:', error);
+            }
+        }
+
+        async function performLogin() {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 500;
+            canvas.height = 375;
+            
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL('image/jpeg', 0.9);
+            
+            // Show loading
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<span id="btnLoading">🔄 Processing...</span>';
+            showMessage('🔍 Verifying your face...', '');
+            
+            try {
+                const formData = new FormData();
+                formData.append('face_image', imageData);
+                
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(`✅ ${data.message} Redirecting...`, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 1000);
+                } else {
+                    showMessage(`❌ ${data.message}`, 'error');
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<span id="btnText">🔐 Try Again</span>';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage('❌ Login failed! Please try again.', 'error');
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<span id="btnText">🔐 Try Again</span>';
+            }
+        }
+
+        // Login button click
+        loginBtn.addEventListener('click', performLogin);
+
+        // Add test endpoint to app.py
+      
+        // Initialize on load
+        initializeWebcam();
+    </script>
+</body>
+</html>

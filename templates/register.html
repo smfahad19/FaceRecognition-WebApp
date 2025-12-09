@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Registration - Secure</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .container { text-align: center; }
+        .video-container { margin: 20px 0; }
+        .instructions { 
+            background: #fff3cd; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin: 15px 0;
+            text-align: left;
+            border-left: 4px solid #ffc107;
+        }
+        button { 
+            padding: 12px 24px; 
+            margin: 10px; 
+            font-size: 16px; 
+            cursor: pointer;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        input { 
+            padding: 10px; 
+            width: 300px; 
+            margin: 8px; 
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🔐 Secure Face Registration</h2>
+        
+        <div class="instructions">
+            <h3>📋 Registration Guidelines:</h3>
+            <ul>
+                <li>✅ <strong>Good lighting</strong> is essential</li>
+                <li>✅ Look <strong>directly at the camera</strong></li>
+                <li>✅ Maintain a <strong>neutral expression</strong></li>
+                <li>✅ Ensure your <strong>entire face is visible</strong></li>
+                <li>✅ <strong>No sunglasses or hats</strong></li>
+                <li>✅ <strong>Same distance</strong> for registration and login</li>
+            </ul>
+            <p><strong>Note:</strong> This system uses advanced face recognition - only YOUR face will be able to login!</p>
+        </div>
+
+        <form id="registerForm">
+            <div>
+                <input type="text" name="username" placeholder="Choose Username" required>
+            </div>
+            <div>
+                <input type="email" name="email" placeholder="Your Email" required>
+            </div>
+            
+            <div class="video-container">
+                <video id="video" width="500" height="375" autoplay playsinline></video>
+                <canvas id="canvas" width="500" height="375" style="display:none;"></canvas>
+            </div>
+            
+            <div>
+                <button type="button" id="captureBtn">📷 Capture Face</button>
+                <button type="submit" id="registerBtn" disabled>✅ Register Face</button>
+            </div>
+        </form>
+
+        <div id="message" style="margin: 20px 0; min-height: 50px;"></div>
+        
+        <div>
+            <a href="/login_page">Already registered? Login here</a>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const context = canvas.getContext('2d');
+        let capturedImage = null;
+
+        // Access webcam
+        navigator.mediaDevices.getUserMedia({ 
+            video: { 
+                width: 500,
+                height: 375,
+                facingMode: 'user'
+            } 
+        })
+        .then(stream => {
+            video.srcObject = stream;
+        })
+        .catch(err => {
+            console.error("Webcam error: ", err);
+            document.getElementById('message').innerHTML = 
+                '<p class="error">Error accessing webcam! Please check permissions.</p>';
+        });
+
+        // Capture face
+        document.getElementById('captureBtn').addEventListener('click', function() {
+            context.drawImage(video, 0, 0, 500, 375);
+            capturedImage = canvas.toDataURL('image/jpeg', 0.9);
+            
+            document.getElementById('registerBtn').disabled = false;
+            document.getElementById('message').innerHTML = 
+                '<p class="success">✅ Face captured! Click "Register Face" to complete.</p>';
+        });
+
+        // Register form submission
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!capturedImage) {
+                alert('Please capture your face first!');
+                return;
+            }
+
+            const username = document.querySelector('input[name="username"]').value;
+            const email = document.querySelector('input[name="email"]').value;
+            
+            if (!username || !email) {
+                alert('Please fill all fields!');
+                return;
+            }
+
+            // Disable buttons during processing
+            document.getElementById('captureBtn').disabled = true;
+            document.getElementById('registerBtn').disabled = true;
+            document.getElementById('message').innerHTML = 
+                '<p>⏳ Processing face registration...</p>';
+
+            const formData = new FormData();
+            formData.append('username', username);
+            formData.append('email', email);
+            formData.append('face_image', capturedImage);
+
+            fetch('/register', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('message').innerHTML = 
+                        `<p class="success">✅ ${data.message}</p>`;
+                    
+                    setTimeout(() => {
+                        window.location.href = '/login_page';
+                    }, 2000);
+                } else {
+                    document.getElementById('message').innerHTML = 
+                        `<p class="error">❌ ${data.message}</p>`;
+                    
+                    // Re-enable buttons
+                    document.getElementById('captureBtn').disabled = false;
+                    document.getElementById('registerBtn').disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('message').innerHTML = 
+                    '<p class="error">❌ Registration failed! Please try again.</p>';
+                
+                // Re-enable buttons
+                document.getElementById('captureBtn').disabled = false;
+                document.getElementById('registerBtn').disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>

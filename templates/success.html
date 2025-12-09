@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Face Auth</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #000000;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 0 100px rgba(29, 155, 240, 0.1);
+            border: 1px solid #2f3336;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1d9bf0 0%, #1a8cd8 100%);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .welcome-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .welcome-text h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .welcome-text p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .status-card {
+            background: #16181c;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border: 1px solid #2f3336;
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .status-badge {
+            background: #00ba7c;
+            color: #000000;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-right: 12px;
+        }
+
+        .status-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .time-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .time-card {
+            background: #000000;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #2f3336;
+            text-align: center;
+        }
+
+        .time-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d9bf0;
+            margin-bottom: 8px;
+        }
+
+        .time-label {
+            font-size: 14px;
+            color: #71767b;
+        }
+
+        .user-info {
+            background: #16181c;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #2f3336;
+            margin-bottom: 24px;
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: between;
+            padding: 8px 0;
+            border-bottom: 1px solid #2f3336;
+        }
+
+        .info-label {
+            color: #71767b;
+            flex: 1;
+        }
+
+        .info-value {
+            font-weight: 600;
+            flex: 1;
+            text-align: right;
+        }
+
+        .action-buttons {
+            display: grid;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #f91880;
+            color: #ffffff;
+        }
+
+        .logout-btn:hover {
+            background: #e01774;
+            transform: translateY(-1px);
+        }
+
+        .admin-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .admin-btn {
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #1d9bf0;
+            color: #ffffff;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .admin-btn:hover {
+            background: #1a8cd8;
+            transform: translateY(-1px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #2f3336;
+            color: #71767b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .time-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-links {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="welcome-content">
+                <div class="welcome-icon">👋</div>
+                <div class="welcome-text">
+                    <h1>Welcome, {{ username }}!</h1>
+                    <p>Face authentication successful</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="status-card">
+                <div class="status-header">
+                    <div class="status-badge">ONLINE</div>
+                    <div class="status-title">Session Active</div>
+                </div>
+                
+                <div class="time-stats">
+                    <div class="time-card">
+                        <div class="time-value">{{ current_session_time }}</div>
+                        <div class="time-label">Current Session</div>
+                    </div>
+                    
+                    <div class="time-card">
+                        <div class="time-value">{{ total_online_time }}</div>
+                        <div class="time-label">Total Online</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Username</span>
+                        <span class="info-value">{{ username }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Login</span>
+                        <span class="info-value">
+                            {% if last_login %}
+                                {{ last_login.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                                Just now
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Status</span>
+                        <span class="info-value">🟢 Online</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Mobile Access</span>
+                        <span class="info-value">❌ Restricted</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="/logout">
+                    <button class="logout-btn">Sign out</button>
+                </a>
+            </div>
+
+            <div class="admin-links">
+                <a href="/user/online_time" target="_blank" class="admin-btn">
+                    ⏱️ My Time
+                </a>
+                <a href="/admin/current_users" target="_blank" class="admin-btn">
+                    👥 Online Now
+                </a>
+                <a href="/admin/all_users" target="_blank" class="admin-btn">
+                    📊 All Users
+                </a>
+            </div>
+
+            <div class="footer">
+                <p>Face Authentication System • Secure Access</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh session time every minute
+        setInterval(() => {
+            console.log("Session active...");
+        }, 60000);
+    </script>
+</body>
+</html>
